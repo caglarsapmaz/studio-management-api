@@ -1,114 +1,83 @@
-# StudioManagement — Yazılım Mimarisi
+<h1 align="center">StudioManagement API</h1>
 
-İzmir Tınaztepe Üniversitesi için hazır, controller tabanlı .NET 10 Web API.
-Öğrenci backend yazmadan projeyi çalıştırır, bir isteği katmanlar boyunca izler
-ve JSON yanıtını React panelinde kullanır. Tek C# projesi: `StudioManagement.csproj`.
+<p align="center"><strong>Stüdyonun salonları, eğitmenleri, ders programı ve üye aidatları için hazır bir Web API.</strong></p>
 
-## Çalıştırma
+<p align="center">
+  <a href="https://dotnet.microsoft.com/download/dotnet/10.0"><img alt=".NET 10" src="https://img.shields.io/badge/.NET_10-512BD4?style=for-the-badge&logo=dotnet&logoColor=white"></a>
+  <a href="https://learn.microsoft.com/dotnet/csharp/"><img alt="C#" src="https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white"></a>
+  <a href="https://learn.microsoft.com/aspnet/core/web-api/"><img alt="ASP.NET Core Web API" src="https://img.shields.io/badge/ASP.NET_CORE-5C2D91?style=for-the-badge&logo=dotnet&logoColor=white"></a>
+  <a href="https://www.nuget.org/packages/Swashbuckle.AspNetCore/10.3.1"><img alt="Swagger" src="https://img.shields.io/badge/SWAGGER-85EA2D?style=for-the-badge&logo=swagger&logoColor=black"></a>
+  <a href="https://www.npgsql.org"><img alt="PostgreSQL" src="https://img.shields.io/badge/POSTGRESQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white"></a>
+  <a href="https://supabase.com/docs/guides/database/connecting-to-postgres"><img alt="Supabase" src="https://img.shields.io/badge/SUPABASE-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white"></a>
+  <a href="Dockerfile"><img alt="Docker" src="https://img.shields.io/badge/DOCKER-2496ED?style=for-the-badge&logo=docker&logoColor=white"></a>
+  <a href="https://github.com/caglarsapmaz/studio-management-ui"><img alt="React arayüzü" src="https://img.shields.io/badge/REACT_ARAY%C3%9CZ%C3%9C-61DAFB?style=for-the-badge&logo=react&logoColor=black"></a>
+</p>
 
-Ön koşul: [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
-İlk çalıştırmada NuGet paketlerini indirmek için internet gerekir. Docker,
-Supabase hesabı veya anahtar gerekmez.
+<p align="center"><a href="#türkçe">🇹🇷 Türkçe</a> · <a href="#english">🇬🇧 English</a></p>
 
-ZIP'i çıkarın ve `studio-management-api` klasöründe terminal açın.
-Mac / VS Code terminali ve Windows / PowerShell için komutlar aynıdır:
+İzmir Tınaztepe Üniversitesi Yazılım Mimarisi dersi için hazırlanmış, controller tabanlı bir **.NET 10 Web API**.
+Öğrenci backend yazmadan projeyi çalıştırır, bir isteği controller → service → repository katmanları boyunca
+izler ve JSON yanıtını React panelinde kullanır. Tek C# projesi: `StudioManagement.csproj`.
+Varsayılan olarak bellekteki örnek veriyle çalışır; Docker, Supabase hesabı ya da anahtar gerekmez.
 
-```sh
+<img width="800" alt="StudioManagement Swagger ekranı" src="docs/swagger.jpg" />
+
+<details>
+<summary><b>Bu API'yi kullanan React paneli</b></summary>
+<br>
+<img width="800" alt="Nova Studio yönetim paneli" src="docs/panel.jpg" />
+<p>Arayüz: <a href="https://github.com/caglarsapmaz/studio-management-ui">caglarsapmaz/studio-management-ui</a></p>
+</details>
+
+## Türkçe
+
+### Özellikler
+
+- **Açıklayıcı route'lar:** her adres yaptığı işi söyler, örneğin `getMembers`, `updateTrainerFee/1`. Network panelinde isteğin amacı URL'den okunur.
+- **Katmanlı yapı:** HTTP'yi controller, iş kuralını service, veriyi repository üstlenir
+- **İki depolama modu:** varsayılan **Memory** (yeniden başlayınca sıfırlanır) ve isteğe bağlı **PostgreSQL / Supabase** (kalıcı)
+- **Swagger** ile her endpoint tarayıcıdan denenebilir (yalnızca Development ortamında)
+- **Doğrulama ve anlaşılır hatalar:** geçersiz istekler `ProblemDetails` (`title`, `detail`, `errors`) ile 400 döner
+- **İzmir saati:** "bugün" her istekte `Europe/Istanbul` saat dilimine göre hesaplanır
+- **Public demo sınırı:** Render gibi ortamlarda yalnızca iki sentetik okuma ucu açıktır
+- **Docker** ile root olmayan kullanıcıda çalışan küçük bir çalışma imajı
+- **Kilitli paket sürümleri** (`packages.lock.json`) ve PowerShell doğrulama betikleri
+
+### Gereksinimler
+
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (runtime yetmez, SDK gerekir)
+- İlk çalıştırmada NuGet paketlerini indirmek için internet bağlantısı
+- İsteğe bağlı: Docker (container ve Postgres testleri), Supabase projesi (kalıcı veri)
+
+### Kurulum ve çalıştırma
+
+```bash
+git clone https://github.com/caglarsapmaz/studio-management-api.git
+cd studio-management-api
 dotnet restore --locked-mode
 dotnet build --no-restore
 dotnet run --no-build --launch-profile http
 ```
 
-API: **http://localhost:5050** — Swagger: **http://localhost:5050/swagger/index.html**.
-Terminalde çalışan API'yi `Ctrl+C` ile durdurun. VS Code'da klasörü açıp terminali
-kullanabilirsiniz. Windows Visual Studio'da .NET 10 destekleyen sürümle
-`StudioManagement.csproj` dosyasını açın, `http` profilini seçip çalıştırın.
+Mac / VS Code terminali ve Windows / PowerShell için komutlar aynıdır.
+
+| Adres | |
+| --- | --- |
+| API | **http://localhost:5050** |
+| Swagger | **http://localhost:5050/swagger/index.html** |
+
+Çalışan API'yi `Ctrl+C` ile durdurun. Windows Visual Studio'da .NET 10 destekleyen sürümle
+`StudioManagement.csproj` dosyasını açıp `http` profilini seçerek de çalıştırabilirsiniz.
 Swagger yalnızca `Development` ortamında açıktır; `http` profili bu ortamı ayarlar.
-Yerel örnek HTTP kullanır, HTTPS sertifikası kurulumu gerektirmez.
+Yerel örnek HTTP kullanır, HTTPS sertifikası gerektirmez.
 
-## Derste izlenecek istek
+### Endpoint'ler
 
-Swagger'da `GET /api/dashboard/getDashboardSummary` → **Try it out** → **Execute** →
-**Response body** alanını okuyun:
-
-```json
-{"rooms":3,"members":12,"trainers":4}
-```
-
-1. `Controllers/DashboardController.cs` → `GetSummary()`: HTTP isteğini alır,
-   servisi çağırır ve `Ok(...)` ile 200 döndürür.
-2. `Services/DashboardService.cs` → `GetSummary()`: repository'den gelen
-   koleksiyonların `Count` değerlerini hesaplar.
-3. `Repositories/IStudioRepository.cs` → `GetRooms()`, `GetMembers()`,
-   `GetTrainers()`: veri erişim sözleşmesidir.
-4. Çalışan repository: varsayılan `Repositories/MockStudioRepository.cs`
-   koleksiyonları; Postgres seçildiğinde `Repositories/PostgresStudioRepository.cs`
-   aynı metotlarla `studio` şemasındaki tabloları okur.
-5. `DTOs/DashboardSummaryDto.cs`: servis bu DTO'yu oluşturur; controller'ın
-   yanıtı ASP.NET Core tarafından camelCase JSON'a çevrilir.
-
-### Bir endpoint'in dosyasını nasıl bulursunuz?
-
-Önce Swagger'da metodu ve adresi bulun. `Controllers/` altında ilgili
-`[Route]` satırını açın ve controller'ın kurucusunda adı yazan servise geçin.
-İş kuralını servis, veriyi okuma ve yazmayı repository üstlenir.
-
-| Alan | HTTP giriş noktası | İş kuralının dosyası |
-|---|---|---|
-| Özet kartları | `DashboardController.cs` | `DashboardService.cs` |
-| Salonlar | `RoomsController.cs` | `RoomService.cs` |
-| Eğitmenler ve saatlik ücret | `TrainersController.cs` | `TrainerService.cs` |
-| Ders türleri | `LessonTypesController.cs` | `LessonTypeService.cs` |
-| Ders programı | `SessionsController.cs` | `SessionService.cs` |
-| Üye listesi ve üye adı | `MembersController.cs` | `MemberService.cs` |
-| Üyenin ders seçimleri | `MembersController.cs` | `MemberLessonService.cs` |
-| Aylık aidat ve dönem ödemesi | `MembersController.cs` | `MembershipFeeService.cs` |
-
-Örneğin `PUT /api/trainers/updateTrainerFee/1` için
-`TrainersController.UpdateFee → TrainerService.UpdateTrainerFee →
-IStudioRepository.UpdateTrainer` yolunu izleyin. Ücretin geçerli olup olmadığını
-servis kontrol eder; çalışan repository tutarı kaydeder.
-
-Controller dosyaları `Controllers/`, tabloda adı geçen servisler `Services/`
-altındadır. `Repositories/IStudioRepository.cs` ortak veri erişim sözleşmesidir:
-`MockStudioRepository.cs` bellekle, `PostgresStudioRepository.cs` PostgreSQL'le
-çalışır. `Models/` veri kayıtlarını, `DTOs/` JSON istek ve yanıt sözleşmelerini
-tutar. `Program.cs` servisleri ve çalışan repository'yi bağlar, CORS'u ve public
-demo sınırını ayarlar.
-
-`Program.cs`, `Storage:Provider` ayarına göre repository'yi kaydeder.
-Bellek repository'si `Singleton` olduğu için tüm HTTP istekleri aynı veriyi görür;
-servisler `Scoped` olduğu için her istekte oluşturulur. Üye ekleyince özetin
-üye sayısı da artar; sayılar sabit JSON değildir.
-
-`GET /api/sessions/getTodaySessions` başlangıç yanıtı:
-
-```json
-[
-  {"id":1,"time":"17.00","lesson":"Reformer","room":"Salon 1","trainer":"Ece"},
-  {"id":2,"time":"18.00","lesson":"Mat Pilates","room":"Salon 2","trainer":"Deniz"}
-]
-```
-
-`SessionService.GetToday()` tarihi her istekte `StudioClock.Today` üzerinden
-İzmir'in saat dilimi olan `Europe/Istanbul` ile bulur. Saat alanı `HH.mm`
-biçiminde metindir. Ders türü (`LessonType`), tarih/saat ve seçim kimliklerini
-tutan oturumdan (`Session`) ayrıdır. Model veri yapısını, DTO JSON sözleşmesini
-temsil eder. C# `record` ifadeleri değiştirilemez veri kayıtlarıdır;
-`with` bir kaydın değiştirilmiş kopyasını oluşturur.
-
-## UI → API eşlemesi
-
-React’in Network panelinde isteğin amacı URL’den okunur: örneğin `getMembers`
-üye listesini getirir, `updateMember/13` 13 numaralı üyeyi günceller. Aşağıdaki
-açıklayıcı yollar API’nin tek geçerli yollarıdır; eski kısa yollar kaldırıldı.
-POST yanıtındaki `Location`, kaydın açıklayıcı GET yolunu gösterir.
-
-Tablodaki JSON yanıt örneğidir; listeler kısaltılmıştır. `{id}` sayıdır,
-`{period}` `yyyy-MM` biçimindedir. Tutarlar TRY, eğitmen ücreti saatliktir.
+`{id}` sayıdır, `{period}` `yyyy-MM` biçimindedir. Tutarlar TRY, eğitmen ücreti saatliktir.
+Tablodaki JSON yanıt örneğidir; listeler kısaltılmıştır.
 
 | UI ekranı | HTTP metodu / route | Service metodu | Örnek yanıt JSON |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | HomePage kartları | GET `/api/dashboard/getDashboardSummary` | DashboardService.GetSummary | `{"rooms":3,"members":12,"trainers":4}` |
 | ScheduleTable | GET `/api/sessions/getTodaySessions` | SessionService.GetToday | `[{"id":1,"time":"17.00","lesson":"Reformer","room":"Salon 1","trainer":"Ece"}]` |
 | Salonlar / oturum seçimi | GET `/api/rooms/getRooms` | RoomService.GetRooms | `[{"id":1,"name":"Salon 1"}]` |
@@ -123,15 +92,15 @@ Tablodaki JSON yanıt örneğidir; listeler kısaltılmıştır. `{id}` sayıdı
 | Aylık aidat tanımı | GET `/api/members/getMemberMonthlyFee/{id}`, PUT `/api/members/updateMemberMonthlyFee/{id}` | MembershipFeeService.GetMonthlyFee / UpdateMonthlyFee | `{"memberId":1,"monthlyFee":1800,"currency":"TRY"}` |
 | Dönem ödeme durumu | GET `/api/members/getMemberDue/{id}/{period}`, PUT `/api/members/updateMemberDue/{id}/{period}` | MembershipFeeService.GetDue / UpdateDue | `{"memberId":1,"period":"2026-12","amount":1800,"isPaid":true,"isRecorded":true,"currency":"TRY"}` |
 
-Tarih ve salon filtreleri isteğe bağlıdır; beraber kullanılırsa iki koşul da
-uygulanır. `date` İzmir yerel günüdür; UTC zaman damgası değildir.
-POST işlemleri 201 ve okunabilir kaydın `Location` başlığını; PUT işlemleri
-200 ve güncel DTO'yu döndürür.
+Bu açıklayıcı yollar API'nin tek geçerli yollarıdır; eski kısa yollar kaldırıldı.
+Tarih ve salon filtreleri isteğe bağlıdır; beraber kullanılırsa iki koşul da uygulanır.
+`date` İzmir yerel günüdür, UTC zaman damgası değildir. POST işlemleri 201 ve kaydın açıklayıcı
+GET yolunu gösteren `Location` başlığını; PUT işlemleri 200 ve güncel DTO'yu döndürür.
 
-Swagger'ın **Request body** alanında kullanılabilecek yazma örnekleri:
+**Swagger'da Request body için yazma örnekleri:**
 
 | İşlem | Gönderilecek JSON |
-|---|---|
+| --- | --- |
 | Oturum POST / PUT | `{"date":"2026-12-03","time":"19.00","lessonTypeId":1,"roomId":1,"trainerId":1}` |
 | Üye POST / PUT | `{"name":"Kurgusal Üye"}` |
 | Üyenin derslerini PUT | `{"lessonTypeIds":[1,3]}` |
@@ -139,20 +108,93 @@ Swagger'ın **Request body** alanında kullanılabilecek yazma örnekleri:
 | Dönem ödemesini PUT | `{"amount":2200,"isPaid":true}` |
 | Eğitmen ücretini PUT | `{"hourlyFee":650}` |
 
-Örnek oturum tarihini bugüne uyarlayın. PUT gönderdiğiniz alanları tamamen
-değiştirir; derslerde `[]` tüm kayıtları kaldırır. Üyenin dersleri ders türü
-kayıtlarıdır, belirli bir oturuma katılım listesi değildir. Yeni üyenin aidatı
-0, ders listesi boştur. Aylık aidat tanımı ödeme kaydı oluşturmaz. Bir dönem
-henüz kaydedilmediyse GET, aylık tutarı öneri olarak `isPaid:false` ve
-`isRecorded:false` ile döndürür. Dönem PUT işlemi tutarı ve ödeme durumunu
-kaydeder. Sonraki aylık ücret değişiklikleri kayıtlı dönemleri değiştirmez.
+Örnek oturum tarihini bugüne uyarlayın. PUT gönderdiğiniz alanları tamamen değiştirir; derslerde
+`[]` tüm kayıtları kaldırır. Üyenin dersleri ders türü kayıtlarıdır, belirli bir oturuma katılım
+listesi değildir. Yeni üyenin aidatı 0, ders listesi boştur. Aylık aidat tanımı ödeme kaydı
+oluşturmaz. Bir dönem henüz kaydedilmediyse GET, aylık tutarı öneri olarak `isPaid:false` ve
+`isRecorded:false` ile döndürür. Dönem PUT işlemi tutarı ve ödeme durumunu kaydeder. Sonraki
+aylık ücret değişiklikleri kayıtlı dönemleri değiştirmez.
 
-## React bağlantısı
+### Teknoloji yığını
 
-React arayüzü ayrı `studio-management-ui` deposundadır. Vite varsayılan adresi
-`http://localhost:5173`, `appsettings.json` → `Cors:AllowedOrigins` içinde izinlidir.
-Başka bir yerel port kullanıyorsanız yalnızca o origin'i ekleyip API'yi yeniden
-başlatın. `127.0.0.1` ile `localhost` farklı origin'lerdir.
+| Parça | Seçim |
+| --- | --- |
+| Dil ve çatı | C#, .NET 10, controller tabanlı ASP.NET Core Web API |
+| API belgesi | Swashbuckle.AspNetCore 10.3.1 (Swagger / OpenAPI) |
+| Veri erişimi | `IStudioRepository` sözleşmesi; bellek için `MockStudioRepository`, PostgreSQL için Npgsql 10 ile `PostgresStudioRepository` |
+| Veritabanı | PostgreSQL / Supabase, `studio` şeması, RLS ve kısıtlı `studio_backend` rolü |
+| Gizli ayarlar | `dotnet user-secrets` veya `ConnectionStrings__StudioDatabase` ortam değişkeni |
+| Container | Çok aşamalı `Dockerfile`, root olmayan kullanıcı, `PORT` ile dinleme |
+| Doğrulama | `scripts/` altında PowerShell test betikleri |
+
+Paket sürümleri ve bağımlılıklar `packages.lock.json` ile kilitlidir.
+
+### Nasıl çalışır
+
+Swagger'da `GET /api/dashboard/getDashboardSummary` → **Try it out** → **Execute** →
+**Response body** alanını okuyun:
+
+```json
+{"rooms":3,"members":12,"trainers":4}
+```
+
+Bu isteğin geçtiği yol:
+
+1. `Controllers/DashboardController.cs` → `GetSummary()`: HTTP isteğini alır, servisi çağırır ve
+   `Ok(...)` ile 200 döndürür.
+2. `Services/DashboardService.cs` → `GetSummary()`: repository'den gelen koleksiyonların `Count`
+   değerlerini hesaplar.
+3. `Repositories/IStudioRepository.cs` → `GetRooms()`, `GetMembers()`, `GetTrainers()`: veri erişim
+   sözleşmesidir.
+4. Çalışan repository: varsayılan `Repositories/MockStudioRepository.cs` koleksiyonları; Postgres
+   seçildiğinde `Repositories/PostgresStudioRepository.cs` aynı metotlarla `studio` şemasındaki
+   tabloları okur.
+5. `DTOs/DashboardSummaryDto.cs`: servis bu DTO'yu oluşturur; yanıtı ASP.NET Core camelCase JSON'a çevirir.
+
+**Bir endpoint'in dosyasını bulmak:** Swagger'da metodu ve adresi bulun, `Controllers/` altında
+ilgili `[Route]` satırını açın ve controller'ın kurucusunda adı yazan servise geçin.
+
+| Alan | HTTP giriş noktası | İş kuralının dosyası |
+| --- | --- | --- |
+| Özet kartları | `DashboardController.cs` | `DashboardService.cs` |
+| Salonlar | `RoomsController.cs` | `RoomService.cs` |
+| Eğitmenler ve saatlik ücret | `TrainersController.cs` | `TrainerService.cs` |
+| Ders türleri | `LessonTypesController.cs` | `LessonTypeService.cs` |
+| Ders programı | `SessionsController.cs` | `SessionService.cs` |
+| Üye listesi ve üye adı | `MembersController.cs` | `MemberService.cs` |
+| Üyenin ders seçimleri | `MembersController.cs` | `MemberLessonService.cs` |
+| Aylık aidat ve dönem ödemesi | `MembersController.cs` | `MembershipFeeService.cs` |
+
+Örneğin `PUT /api/trainers/updateTrainerFee/1` için
+`TrainersController.UpdateFee → TrainerService.UpdateTrainerFee → IStudioRepository.UpdateTrainer`
+yolunu izleyin. Ücretin geçerli olup olmadığını servis kontrol eder; çalışan repository tutarı kaydeder.
+
+`Program.cs`, `Storage:Provider` ayarına göre repository'yi kaydeder, CORS'u ve public demo sınırını
+ayarlar. Bellek repository'si `Singleton` olduğu için tüm HTTP istekleri aynı veriyi görür; servisler
+`Scoped` olduğu için her istekte oluşturulur. Üye ekleyince özetin üye sayısı da artar; sayılar sabit
+JSON değildir.
+
+`GET /api/sessions/getTodaySessions` başlangıç yanıtı:
+
+```json
+[
+  {"id":1,"time":"17.00","lesson":"Reformer","room":"Salon 1","trainer":"Ece"},
+  {"id":2,"time":"18.00","lesson":"Mat Pilates","room":"Salon 2","trainer":"Deniz"}
+]
+```
+
+`SessionService.GetToday()` tarihi her istekte `StudioClock.Today` üzerinden `Europe/Istanbul` saat
+dilimiyle bulur. Saat alanı `HH.mm` biçiminde metindir. Ders türü (`LessonType`), tarih/saat ve seçim
+kimliklerini tutan oturumdan (`Session`) ayrıdır. Model veri yapısını, DTO JSON sözleşmesini temsil
+eder. C# `record` ifadeleri değiştirilemez veri kayıtlarıdır; `with` bir kaydın değiştirilmiş
+kopyasını oluşturur.
+
+### React bağlantısı
+
+React arayüzü ayrı [`studio-management-ui`](https://github.com/caglarsapmaz/studio-management-ui)
+deposundadır. Vite'ın varsayılan adresi `http://localhost:5173`, `appsettings.json` →
+`Cors:AllowedOrigins` içinde izinlidir. Başka bir yerel port kullanıyorsanız yalnızca o origin'i
+ekleyip API'yi yeniden başlatın. `127.0.0.1` ile `localhost` farklı origin'lerdir.
 
 ```js
 const apiUrl = (import.meta.env.VITE_API_URL || "http://localhost:5050").replace(/\/$/, "");
@@ -165,34 +207,32 @@ if (!sessionsResponse.ok) throw new Error("Oturumlar alınamadı");
 const sessions = await sessionsResponse.json(); // id, time, lesson, room, trainer
 ```
 
-React Oda kartı doğrudan **`summary.rooms`** okur:
-`<div>Oda: {summary.rooms}</div>`. Başlangıçta `3` görünür. Tablo satırları
-`session.id`, `session.time`, `session.lesson`, `session.room`, `session.trainer`
-alanlarını kullanır; `roomCount` veya `trainerName` gibi alanlar yoktur.
+React oda kartı doğrudan **`summary.rooms`** okur: `<div>Oda: {summary.rooms}</div>`. Başlangıçta
+`3` görünür. Tablo satırları `session.id`, `session.time`, `session.lesson`, `session.room`,
+`session.trainer` alanlarını kullanır; `roomCount` veya `trainerName` gibi alanlar yoktur.
+`Toolbar` içindeki `studio.name` yerel kalır. Sidebar, DashboardLayout, AppFooter ve henüz
+tanımlanmamış Raporlar için endpoint yoktur.
 
-`Toolbar` içindeki `studio.name` yerel kalır. Sidebar, DashboardLayout,
-AppFooter ve henüz tanımlanmamış Raporlar için endpoint yoktur.
+### Örnek veri ve kalıcılık
 
-## Örnek veri ve kalıcılık
+Veriyi `Repositories/MockStudioRepository.cs` içinde değiştirin. Üç salon, dört eğitmen, on iki
+kurgusal üye, üç ders türü, ders kayıtları ve ödenmiş / ödenmemiş aidat örnekleri hazırdır.
+Oturumlar ilk veri oluşturulurken bugün, dün ve yarına göre yerleştirilir. Uygulama günlerce açık
+kalırsa bu oturumların tarihleri ilerlemez; yeni gün örneklerini almak için yeniden başlatın.
 
-Veriyi `Repositories/MockStudioRepository.cs` içinde değiştirin. Üç salon,
-dört eğitmen, on iki kurgusal üye, üç ders türü, ders kayıtları ve ödenmiş /
-ödenmemiş aidat örnekleri hazırdır. Oturumlar ilk veri oluşturulurken bugün,
-dün ve yarına göre yerleştirilir. Uygulama günlerce açık kalırsa bu oturumların
-tarihleri ilerlemez; yeni gün örneklerini almak için yeniden başlatın.
+**Varsayılan Memory modunda yeniden başlatma bütün değişiklikleri sıfırlar.** Postgres modunda
+değişiklikler veritabanında kalır. Giriş sistemi ve gerçek ödeme entegrasyonu yoktur. Public demo
+yalnızca sentetik Memory verisi kullanır; bu modda bugünkü örnek oturumların günü her okumada güncellenir.
 
-**Varsayılan Memory modunda yeniden başlatma bütün değişiklikleri sıfırlar.**
-Postgres modunda değişiklikler veritabanında kalır. Giriş sistemi ve gerçek
-ödeme entegrasyonu yoktur. Public demo yalnızca sentetik Memory verisi kullanır;
-bu modda bugünkü örnek oturumların günü her okumada güncellenir.
+<details>
+<summary><b>Supabase PostgreSQL ile kalıcı veri (isteğe bağlı, yerel backend)</b></summary>
+<br>
 
-## Aynı projede Supabase PostgreSQL (isteğe bağlı, yerel backend)
-
-Bu adımlar yerel bellek örneği için gerekli değildir. SQL dosyaları mevcut
-C# modellerinden türetilmiştir; daha önce var olan bir Supabase şeması varsayılmaz.
+Bu adımlar yerel bellek örneği için gerekli değildir. SQL dosyaları mevcut C# modellerinden
+türetilmiştir; daha önce var olan bir Supabase şeması varsayılmaz.
 
 | Model | `studio` tablosu ve sütunları |
-|---|---|
+| --- | --- |
 | Room | `rooms(id, name)` |
 | Trainer | `trainers(id, name, hourly_fee)` |
 | LessonType | `lesson_types(id, name)` |
@@ -201,36 +241,33 @@ C# modellerinden türetilmiştir; daha önce var olan bir Supabase şeması vars
 | Enrollment | `enrollments(member_id, lesson_type_id)` |
 | MembershipDue | `membership_dues(member_id, period, amount, is_paid)` |
 
-DTO'daki `lesson`, `room`, `trainer` ilgili kimliklerden okunur; `currency`
-servisin `TRY` değeridir, `isRecorded` dönem kaydının varlığından hesaplanır.
-JSON saat metni SQL `time` alanına çevrilir. Üye ve oturum kimliklerini DB üretir.
+DTO'daki `lesson`, `room`, `trainer` ilgili kimliklerden okunur; `currency` servisin `TRY` değeridir,
+`isRecorded` dönem kaydının varlığından hesaplanır. JSON saat metni SQL `time` alanına çevrilir.
+Üye ve oturum kimliklerini DB üretir.
 
-1. Ayrılmış boş bir Supabase ders projesinde **SQL Editor** açın; yönetici
-   (`postgres`) rolüyle önce `database/01_schema.sql`, sonra `database/02_seed.sql`
-   içeriğini çalıştırın. İlk dosya `studio` şemasını, yedi tabloyu, ilişkileri,
-   RLS ve `studio_backend` rolünü oluşturur. İsimler zaten varsa hata verir;
-   mevcut şemayı silmeyin. İkinci dosya yalnızca sentetik veri ekler ve tekrar
+1. Ayrılmış boş bir Supabase ders projesinde **SQL Editor** açın; yönetici (`postgres`) rolüyle önce
+   `database/01_schema.sql`, sonra `database/02_seed.sql` içeriğini çalıştırın. İlk dosya `studio`
+   şemasını, yedi tabloyu, ilişkileri, RLS ve `studio_backend` rolünü oluşturur. İsimler zaten varsa
+   hata verir; mevcut şemayı silmeyin. İkinci dosya yalnızca sentetik veri ekler ve tekrar
    çalıştırıldığında mevcut kayıtları ezmez. Tarihler ilk seed gününe göredir.
 2. `studio_backend` için özel bir yönetici oturumunda güçlü bir parola atayın:
    `ALTER ROLE studio_backend PASSWORD '<yalnızca sizin belirlediğiniz parola>';`.
    Gerçek parolayı proje dosyasına veya paylaşılacak SQL'e kaydetmeyin.
-3. Supabase **Connect** panelinden host, port ve database bilgisini alın.
-   Direct bağlantıda kullanıcı `studio_backend`; IPv4 gereken ortamda
-   **Session pooler** kullanıcı adı `studio_backend.<project-ref>` olur.
-   Pooler host ve portunu panelden aynen alın; varsaymayın.
+3. Supabase **Connect** panelinden host, port ve database bilgisini alın. Direct bağlantıda kullanıcı
+   `studio_backend`; IPv4 gereken ortamda **Session pooler** kullanıcı adı
+   `studio_backend.<project-ref>` olur. Pooler host ve portunu panelden aynen alın; varsaymayın.
 4. Bağlantıyı yalnızca backend user-secrets'e kaydedin (proje klasöründe):
 
-```sh
+```bash
 dotnet user-secrets set "ConnectionStrings:StudioDatabase" "Host=<host>;Port=<port>;Database=postgres;Username=<backend-kullanici>;Password=<parola>;SSL Mode=VerifyFull;Timeout=15"
 ```
 
 Sertifika doğrulaması için Supabase'in sağladığı CA gerekirse bağlantıya
-`Root Certificate=<yerel-sertifika-yolu>` ekleyin; doğrulamayı kapatmayın.
-Alternatif backend ortam değişkeninin tam adı **`ConnectionStrings__StudioDatabase`**.
-Bağlantı dizesi `appsettings.json` ve uygulama komut satırından okunmaz.
-User-secrets yalnızca Development ortamında okunur; ortam değişkeni önceliklidir.
+`Root Certificate=<yerel-sertifika-yolu>` ekleyin; doğrulamayı kapatmayın. Alternatif ortam
+değişkeninin tam adı **`ConnectionStrings__StudioDatabase`**. Bağlantı dizesi `appsettings.json` ve
+komut satırından okunmaz. User-secrets yalnızca Development ortamında okunur; ortam değişkeni önceliklidir.
 
-Windows PowerShell:
+Postgres moduyla başlatmak için Windows PowerShell:
 
 ```powershell
 $env:Storage__Provider = "Postgres"
@@ -239,35 +276,36 @@ dotnet run --launch-profile http
 
 Mac terminali:
 
-```sh
+```bash
 Storage__Provider=Postgres dotnet run --launch-profile http
 ```
 
-DB seçilmiş ama bağlantı eksik/bozuk, sunucu ulaşılamaz veya şema eksikse
-uygulama anlaşılır hatayla durur; sessizce Memory moduna dönmez.
-`studio` şemasını Supabase Data API exposed schemas listesine eklemeyin.
-Backend rolü tablo sahibi veya RLS bypass rolü değildir; yalnızca repository'nin
-gerektirdiği okuma/yazma yetkilerine sahiptir. `anon`, `authenticated` ve
-`service_role` için bu şemanın erişimi kaldırılır. React'e DB parolası,
-bağlantı dizesi veya `service_role` anahtarı verilmez.
+DB seçilmiş ama bağlantı eksik/bozuk, sunucu ulaşılamaz veya şema eksikse uygulama anlaşılır hatayla
+durur; sessizce Memory moduna dönmez. `studio` şemasını Supabase Data API exposed schemas listesine
+eklemeyin. Backend rolü tablo sahibi veya RLS bypass rolü değildir; yalnızca repository'nin
+gerektirdiği okuma/yazma yetkilerine sahiptir. `anon`, `authenticated` ve `service_role` için bu
+şemanın erişimi kaldırılır. React'e DB parolası, bağlantı dizesi veya `service_role` anahtarı verilmez.
 
 **Kalıcılığı gösterme:** Swagger ile POST `/api/members/createMember`, gövde
-`{"name":"Kalici Ornek Uye"}` gönderin. Dönen `id` ile GET `/api/members/getMemberById/{id}`
-okuyun. API'yi `Ctrl+C` ile kapatın, aynı Postgres ayarıyla yeniden başlatıp
-aynı GET'i çağırın: kayıt durmalıdır. Seed'i yeniden çalıştırmak gerekmez.
-Memory'ye dönmek için Windows'ta `$env:Storage__Provider="Memory"`, Mac'te
-`Storage__Provider=Memory dotnet run --launch-profile http` kullanın.
+`{"name":"Kalici Ornek Uye"}` gönderin. Dönen `id` ile GET `/api/members/getMemberById/{id}` okuyun.
+API'yi `Ctrl+C` ile kapatın, aynı Postgres ayarıyla yeniden başlatıp aynı GET'i çağırın: kayıt
+durmalıdır. Seed'i yeniden çalıştırmak gerekmez. Memory'ye dönmek için Windows'ta
+`$env:Storage__Provider="Memory"`, Mac'te `Storage__Provider=Memory dotnet run --launch-profile http`
+kullanın.
 
-## Aynı projede Render public sınıf demosu
+</details>
 
-Repo kökündeki çok aşamalı `Dockerfile`, .NET 10 ile derleyip ASP.NET runtime
-imajında root olmayan kullanıcıyla çalıştırır. `PORT` okunur ve
-`http://0.0.0.0:<PORT>` dinlenir. Varsayılan container portu `10000`.
+<details>
+<summary><b>Render public sınıf demosu ve Docker</b></summary>
+<br>
 
-Render'da ileride **New → Web Service → Docker** seçildiğinde:
+Repo kökündeki çok aşamalı `Dockerfile`, .NET 10 ile derleyip ASP.NET runtime imajında root olmayan
+kullanıcıyla çalıştırır. `PORT` okunur ve `http://0.0.0.0:<PORT>` dinlenir. Varsayılan container portu `10000`.
+
+Render'da **New → Web Service → Docker** seçildiğinde:
 
 | Ayar | Değer |
-|---|---|
+| --- | --- |
 | Root Directory / Docker Build Context | `StudioManagement.csproj` bulunan repo kökü (`.`) |
 | Dockerfile Path | `./Dockerfile` |
 | Docker Command | Boş bırakın; Dockerfile ENTRYPOINT kullanılır |
@@ -280,62 +318,64 @@ Render'da ileride **New → Web Service → Docker** seçildiğinde:
 | `Cors__AllowedOrigins__0` | Gerçek React frontend origin'i, ör. `https://panel.example.com` |
 | `Cors__AllowedOrigins__1` | Yalnızca gerekiyorsa ikinci frontend origin'i |
 
-Origin'de path veya sonda `/` kullanmayın. İlk CORS girdisini değiştirince
-varsayılan localhost girdisi de değiştirilir. CORS erişim yetkilendirmesi değildir.
-Sunucu tarafında yalnızca şu iki sentetik okuma işlemi açıktır:
+Origin'de path veya sonda `/` kullanmayın. İlk CORS girdisini değiştirince varsayılan localhost
+girdisi de değiştirilir. CORS erişim yetkilendirmesi değildir. Sunucu tarafında yalnızca şu iki
+sentetik okuma işlemi açıktır:
 
 ```text
 GET /api/dashboard/getDashboardSummary
 GET /api/sessions/getTodaySessions
 ```
 
-Bu yollar için GET’e yönelik CORS preflight OPTIONS desteklenir. Üyeler, aidat, ücret,
-diğer listeler, bütün yazma metotları ve Swagger public ortamda **404** döner.
-Development dışındaki ortamlar, Render (`RENDER=true`) veya container her zaman
-public sınırı uygular; `Demo__Public=false` bu sınırı kaldırmaz. Public + Postgres
-seçimi başlangıçta reddedilir; public demo kalıcı/özel veritabanını okuyamaz.
-Tam yönetici API'si yerel Development içindir.
+Bu yollar için GET'e yönelik CORS preflight OPTIONS desteklenir. Üyeler, aidat, ücret, diğer
+listeler, bütün yazma metotları ve Swagger public ortamda **404** döner. Development dışındaki
+ortamlar, Render (`RENDER=true`) veya container her zaman public sınırı uygular; `Demo__Public=false`
+bu sınırı kaldırmaz. Public + Postgres seçimi başlangıçta reddedilir; public demo kalıcı/özel
+veritabanını okuyamaz. Tam yönetici API'si yerel Development içindir.
 
-Vite projesinde (bu teslim frontend dosyalarını değiştirmez):
+Vite projesinde:
 
 ```dotenv
 VITE_API_URL=https://<servis-adiniz>.onrender.com
 ```
 
-Vite'ı yeniden başlatın veya canlı frontend'i yeniden derleyin; `VITE_` ayarları
-istemciye açıktır, yalnızca API adresini koyun. Yukarıdaki React fetch örneği
-bu ayarı kullanır. Dağıtımdan sonra canlı GET doğrulaması:
+Vite'ı yeniden başlatın veya canlı frontend'i yeniden derleyin; `VITE_` ayarları istemciye açıktır,
+yalnızca API adresini koyun. Dağıtımdan sonra canlı GET doğrulaması:
 
-```sh
+```bash
 curl https://<servis-adiniz>.onrender.com/api/dashboard/getDashboardSummary
 curl https://<servis-adiniz>.onrender.com/api/sessions/getTodaySessions
 ```
 
-İlk yanıt `{"rooms":3,"members":12,"trainers":4}` olmalı; ikinci yanıtta
-`id,time,lesson,room,trainer` alanları görülmeli. `/api/members/getMembers` ise 404 dönmeli.
-Bu teslim sırasında Render deploy veya canlı Supabase değişikliği yapılmadı.
+İlk yanıt `{"rooms":3,"members":12,"trainers":4}` olmalı; ikinci yanıtta `id,time,lesson,room,trainer`
+alanları görülmeli. `/api/members/getMembers` ise 404 dönmeli. Render'a henüz deploy yapılmadı.
 
 Yerel container kontrolü (Docker kuruluysa):
 
-```sh
+```bash
 docker build -t studio-management-api .
 docker run --rm -p 5052:10000 -e Cors__AllowedOrigins__0=http://localhost:5173 studio-management-api
 ```
 
-Container adresi `http://localhost:5052/api/dashboard/getDashboardSummary`; burada Swagger
-kapalıdır. Yerel Swagger için en baştaki `dotnet run` komutunu kullanın.
+Container adresi `http://localhost:5052/api/dashboard/getDashboardSummary`; burada Swagger kapalıdır.
+Yerel Swagger için yukarıdaki `dotnet run` komutunu kullanın.
 
-## Sık takılınan yerler ve doğrulama
+</details>
 
-- `dotnet` bulunamıyor: runtime yerine **SDK 10** kurun, terminali yeniden açın.
-- 5050 kullanımda: önce açık olan API'yi durdurun; aynı projeyi iki kez başlatmayın.
-- Swagger 404: `--launch-profile http` ile Development ortamında çalıştırın.
-- React ağ hatası: API'nin açık olduğunu, portu ve CORS origin'ini kontrol edin.
-- 400: `title`, `detail` veya `errors` alanını okuyun. Saat `17.00`, tarih
-  `yyyy-MM-dd`, dönem `yyyy-MM` olmalıdır. Para JSON sayısıdır: `725.50`;
-  negatif değer, eksik alan, iki basamaktan fazla kuruş ve geçersiz seçim reddedilir.
-- URL'deki bulunamayan kayıt 404; yazma gövdesindeki geçersiz seçim 400 döner.
-- Oturum süresi, kapasite ve çakışma kuralları bu ders örneğinde modellenmedi.
+### Sık takılınan yerler
+
+| Belirti | Çözüm |
+| --- | --- |
+| `dotnet` bulunamıyor | Runtime yerine **SDK 10** kurun, terminali yeniden açın |
+| 5050 kullanımda | Önce açık olan API'yi durdurun; aynı projeyi iki kez başlatmayın |
+| Swagger 404 | `--launch-profile http` ile Development ortamında çalıştırın |
+| React ağ hatası | API'nin açık olduğunu, portu ve CORS origin'ini kontrol edin |
+| 400 | `title`, `detail` veya `errors` alanını okuyun. Saat `17.00`, tarih `yyyy-MM-dd`, dönem `yyyy-MM` olmalı. Para JSON sayısıdır (`725.50`); negatif değer, eksik alan, iki basamaktan fazla kuruş ve geçersiz seçim reddedilir |
+| 404 | URL'deki kayıt bulunamadı (yazma gövdesindeki geçersiz seçim ise 400 döner) |
+
+Oturum süresi, kapasite ve çakışma kuralları bu ders örneğinde modellenmedi.
+
+### Doğrulama betikleri
 
 Windows'ta API'yi temiz başlangıç verisiyle çalıştırdıktan sonra ikinci terminalde:
 
@@ -343,10 +383,9 @@ Windows'ta API'yi temiz başlangıç verisiyle çalıştırdıktan sonra ikinci 
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-api.ps1
 ```
 
-Testi temiz Memory başlangıcında çalıştırın; bitince API'yi yeniden başlatın.
-Postgres modunda aynı test kalıcı değişiklik yapar; yalnızca geçici test DB'si kullanın.
-Mac'te PowerShell 7 kuruluysa `pwsh -File scripts/verify-api.ps1` kullanılabilir;
-API'yi çalıştırmak için PowerShell gerekmez. Ek testler:
+Testi temiz Memory başlangıcında çalıştırın; bitince API'yi yeniden başlatın. Postgres modunda aynı
+test kalıcı değişiklik yapar; yalnızca geçici test DB'si kullanın. Mac'te PowerShell 7 kuruluysa
+`pwsh -File scripts/verify-api.ps1` kullanılabilir; API'yi çalıştırmak için PowerShell gerekmez.
 
 ```powershell
 # Docker ile geçici PostgreSQL 17 oluşturur, test edip kaldırır; Supabase'e bağlanmaz.
@@ -355,15 +394,90 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-postgres.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-public.ps1 -BaseUrl http://localhost:5052 -Origin http://localhost:5173
 ```
 
-Test PostgreSQL'i yalnızca `127.0.0.1:55439` üzerinde geçici/parolasız açar;
-bu test ayarı canlı kurulum için kullanılmaz. Test API portu `5053`.
-Windows derlemesi, Memory/Postgres HTTP testleri, kalıcılık ve Linux Docker
-public kontrolleri çalıştırıldı. macOS ve canlı Render/Supabase doğrulanmadı.
-Sonuçlar: [TEST-RESULTS.md](TEST-RESULTS.md).
+Test PostgreSQL'i yalnızca `127.0.0.1:55439` üzerinde geçici/parolasız açar; bu ayar canlı kurulum
+için kullanılmaz. Test API portu `5053`.
 
-Kurulum referansları: [Render Web Services](https://render.com/docs/web-services),
-[Supabase bağlantıları](https://supabase.com/docs/guides/database/connecting-to-postgres),
-[Npgsql veri erişimi](https://www.npgsql.org/doc/basic-usage.html).
+### Proje yapısı
 
-Swagger için [.NET 10 desteği bulunan Swashbuckle.AspNetCore](https://www.nuget.org/packages/Swashbuckle.AspNetCore/10.3.1)
-kullanılır; paket sürümü ve bağımlılıklar kilitlidir.
+```
+studio-management-api/
+├── Program.cs                  # Servisler, repository seçimi, CORS, public demo sınırı
+├── StudioManagement.csproj     # .NET 10 projesi ve paketler
+├── packages.lock.json          # Kilitli paket sürümleri
+├── appsettings.json            # Storage, Demo ve CORS ayarları
+├── Dockerfile                  # Çok aşamalı container imajı
+├── Controllers/                # HTTP giriş noktaları ve hata filtresi
+├── Services/                   # İş kuralları (Dashboard, Session, Room, Trainer, LessonType,
+│                               #   Member, MemberLesson, MembershipFee), StudioClock, InputRules
+├── Repositories/               # IStudioRepository, Mock (bellek) ve Postgres uygulamaları
+├── Models/                     # Veri kayıtları
+├── DTOs/                       # JSON istek ve yanıt sözleşmeleri
+├── database/                   # 01_schema.sql, 02_seed.sql
+├── scripts/                    # verify-api, verify-postgres, verify-public (PowerShell)
+└── docs/                       # README görselleri
+```
+
+**Kurulum referansları:** [Render Web Services](https://render.com/docs/web-services) ·
+[Supabase bağlantıları](https://supabase.com/docs/guides/database/connecting-to-postgres) ·
+[Npgsql veri erişimi](https://www.npgsql.org/doc/basic-usage.html) ·
+[Swashbuckle.AspNetCore 10.3.1](https://www.nuget.org/packages/Swashbuckle.AspNetCore/10.3.1)
+
+---
+
+## English
+
+**A ready-made Web API for a studio's rooms, trainers, class schedule and membership fees.**
+Built for the Software Architecture course at İzmir Tınaztepe University, it is a controller-based
+**.NET 10 Web API** that students run without writing backend code, follow one request through the
+controller → service → repository layers and use the JSON in a React panel. By default it runs on
+in-memory sample data, so no Docker, Supabase account or keys are needed.
+
+### Features
+
+- **Descriptive routes:** every URL names its action, e.g. `getMembers`, `updateTrainerFee/1`
+- **Layered design:** controllers handle HTTP, services hold the rules, repositories own the data
+- **Two storage modes:** in-memory by default (resets on restart) and optional **PostgreSQL / Supabase**
+- **Swagger** to try every endpoint in the browser (Development only)
+- **Validation** with `ProblemDetails` errors (`title`, `detail`, `errors`)
+- **Public demo limit:** only two synthetic read endpoints are exposed on hosts like Render
+- **Docker** image that runs as a non-root user
+
+### Run
+
+```bash
+git clone https://github.com/caglarsapmaz/studio-management-api.git
+cd studio-management-api
+dotnet restore --locked-mode
+dotnet build --no-restore
+dotnet run --no-build --launch-profile http
+```
+
+API: **http://localhost:5050** · Swagger: **http://localhost:5050/swagger/index.html**.
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+
+### Endpoints
+
+| Area | Routes |
+| --- | --- |
+| Dashboard | GET `/api/dashboard/getDashboardSummary` |
+| Sessions | GET `getTodaySessions`, `getSessions?date&roomId`, `getSessionById/{id}` · POST `createSession` · PUT `updateSession/{id}` under `/api/sessions` |
+| Rooms | GET `/api/rooms/getRooms` |
+| Lesson types | GET `/api/lesson-types/getLessonTypes` |
+| Trainers | GET `getTrainers`, `getTrainerFee/{id}` · PUT `updateTrainerFee/{id}` under `/api/trainers` |
+| Members | GET `getMembers`, `getMemberById/{id}` · POST `createMember` · PUT `updateMember/{id}` under `/api/members` |
+| Member lessons | GET `getMemberLessons/{id}` · PUT `updateMemberLessons/{id}` under `/api/members` |
+| Fees and dues | GET `getMemberMonthlyFee/{id}`, `getMemberDue/{id}/{yyyy-MM}` · PUT `updateMemberMonthlyFee/{id}`, `updateMemberDue/{id}/{yyyy-MM}` under `/api/members` |
+
+The Turkish section above has sample JSON for every endpoint and the write payloads.
+
+### How it works
+
+A request such as `GET /api/dashboard/getDashboardSummary` enters `DashboardController`, which calls
+`DashboardService`; the service reads collections through `IStudioRepository` and returns a DTO that
+ASP.NET Core serializes as camelCase JSON. `Program.cs` picks `MockStudioRepository` or
+`PostgresStudioRepository` from the `Storage:Provider` setting. "Today" is computed per request in the
+`Europe/Istanbul` time zone. The React UI lives in
+[studio-management-ui](https://github.com/caglarsapmaz/studio-management-ui) and is allowed by CORS on
+`http://localhost:5173`.
+
+<p align="center"><sub><b>Çağlar Sapmaz</b> · <a href="https://github.com/caglarsapmaz">github.com/caglarsapmaz</a></sub></p>
