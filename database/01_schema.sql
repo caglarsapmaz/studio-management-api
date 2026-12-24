@@ -37,33 +37,47 @@ CREATE TABLE studio.members (
     monthly_fee numeric NOT NULL DEFAULT 0 CHECK (monthly_fee BETWEEN 0 AND 1000000 AND monthly_fee = round(monthly_fee, 2))
 );
 CREATE TABLE studio.enrollments (
-    member_id integer NOT NULL REFERENCES studio.members(id),
+    member_id integer NOT NULL REFERENCES studio.members(id) ON DELETE CASCADE,
     lesson_type_id integer NOT NULL REFERENCES studio.lesson_types(id),
     PRIMARY KEY (member_id, lesson_type_id)
 );
+-- Üyenin belirli bir oturuma kaydı. Üye veya oturum silinince yalnızca bu bağ da silinir.
+CREATE TABLE studio.session_members (
+    session_id integer NOT NULL REFERENCES studio.sessions(id) ON DELETE CASCADE,
+    member_id integer NOT NULL REFERENCES studio.members(id) ON DELETE CASCADE,
+    PRIMARY KEY (session_id, member_id)
+);
+CREATE INDEX session_members_member_idx ON studio.session_members(member_id);
+-- Aidatlarda CASCADE yoktur: ödenmiş aidatı olan üye silinemez, tahsilat geçmişi korunur.
 CREATE TABLE studio.membership_dues (
     member_id integer NOT NULL REFERENCES studio.members(id),
     period text NOT NULL CHECK (period ~ '^[0-9]{4}-(0[1-9]|1[0-2])$' AND left(period, 4) <> '0000'),
     amount numeric NOT NULL CHECK (amount BETWEEN 0 AND 1000000 AND amount = round(amount, 2)),
     is_paid boolean NOT NULL,
-    PRIMARY KEY (member_id, period)
+    paid_on date,
+    PRIMARY KEY (member_id, period),
+    CHECK (is_paid = (paid_on IS NOT NULL))
 );
+-- Haftalık/aylık tahsilat ödeme tarihine göre toplanır.
+CREATE INDEX membership_dues_paid_on_idx ON studio.membership_dues(paid_on) WHERE is_paid;
 
 REVOKE ALL ON ALL TABLES IN SCHEMA studio FROM PUBLIC;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA studio FROM PUBLIC;
 GRANT SELECT ON ALL TABLES IN SCHEMA studio TO studio_backend;
-GRANT UPDATE (hourly_fee) ON studio.trainers TO studio_backend;
-GRANT INSERT, UPDATE ON studio.sessions TO studio_backend;
-GRANT INSERT ON studio.members TO studio_backend;
+GRANT INSERT, DELETE ON studio.rooms, studio.trainers, studio.lesson_types TO studio_backend;
+GRANT UPDATE (name) ON studio.rooms, studio.lesson_types TO studio_backend;
+GRANT UPDATE (name, hourly_fee) ON studio.trainers TO studio_backend;
+GRANT INSERT, UPDATE, DELETE ON studio.sessions TO studio_backend;
+GRANT INSERT, DELETE ON studio.members TO studio_backend;
 GRANT UPDATE (name, monthly_fee) ON studio.members TO studio_backend;
-GRANT INSERT, DELETE ON studio.enrollments TO studio_backend;
-GRANT INSERT, UPDATE ON studio.membership_dues TO studio_backend;
-GRANT USAGE, SELECT ON SEQUENCE studio.sessions_id_seq, studio.members_id_seq TO studio_backend;
+GRANT INSERT, DELETE ON studio.enrollments, studio.session_members TO studio_backend;
+GRANT INSERT, UPDATE, DELETE ON studio.membership_dues TO studio_backend;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA studio TO studio_backend;
 
 DO $$
 DECLARE table_name text; api_role text;
 BEGIN
-    FOREACH table_name IN ARRAY ARRAY['rooms','trainers','lesson_types','sessions','members','enrollments','membership_dues'] LOOP
+    FOREACH table_name IN ARRAY ARRAY['rooms','trainers','lesson_types','sessions','members','enrollments','session_members','membership_dues'] LOOP
         EXECUTE format('ALTER TABLE studio.%I ENABLE ROW LEVEL SECURITY', table_name);
         EXECUTE format('ALTER TABLE studio.%I FORCE ROW LEVEL SECURITY', table_name);
         EXECUTE format('CREATE POLICY backend_access ON studio.%I FOR ALL TO studio_backend USING (true) WITH CHECK (true)', table_name);
