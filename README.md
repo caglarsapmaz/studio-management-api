@@ -52,7 +52,7 @@ başlangıç reposundan geliştirildi.
 - **Açıklayıcı route'lar:** her adres yaptığı işi söyler, örneğin `getMembers`, `updateTrainerFee/1`. Network panelinde isteğin amacı URL'den okunur.
 - **Katmanlı yapı:** HTTP'yi controller, iş kuralını service, veriyi repository üstlenir
 - **İki depolama modu:** varsayılan **Memory** (yeniden başlayınca sıfırlanır) ve **PostgreSQL / Supabase** (kalıcı)
-- **Swagger** ile her endpoint tarayıcıdan denenebilir (yalnızca Development ortamında)
+- **Swagger** ile her endpoint tarayıcıdan denenebilir; döndürebileceği HTTP kodları (201, 204, 400, 404, 409) orada listelenir (yalnızca Development ortamında)
 - **Doğrulama ve anlaşılır hatalar:** geçersiz istekler `ProblemDetails` (`title`, `detail`, `errors`) ile 400, bulunamayan kayıt 404, mevcut kayıtlarla çakışan işlem 409 döner
 - **İzmir saati:** "bugün" her istekte `Europe/Istanbul` saat dilimine göre hesaplanır
 - **Public demo sınırı:** Render gibi ortamlarda yalnızca iki sentetik okuma ucu açıktır
@@ -445,7 +445,7 @@ studio-management-api/
 ├── packages.lock.json          # Kilitli paket sürümleri
 ├── appsettings.json            # Storage, Demo ve CORS ayarları
 ├── Dockerfile                  # Çok aşamalı container imajı
-├── Controllers/                # HTTP giriş noktaları ve hata filtresi
+├── Controllers/                # HTTP giriş noktaları, hata filtresi ve Swagger yanıt kodları
 ├── Services/                   # İş kuralları (Dashboard, Session, Room, Trainer, LessonType,
 │                               #   Member, MemberLesson, MembershipFee, Report), StudioClock, InputRules
 ├── Repositories/               # IStudioRepository, Mock (bellek) ve Postgres uygulamaları
@@ -480,7 +480,7 @@ report; 409 responses that explain why a record cannot be deleted.
 - **Descriptive routes:** every URL names its action, e.g. `getMembers`, `updateTrainerFee/1`
 - **Layered design:** controllers handle HTTP, services hold the rules, repositories own the data
 - **Two storage modes:** in-memory by default (resets on restart) and persistent **PostgreSQL / Supabase**
-- **Swagger** to try every endpoint in the browser (Development only)
+- **Swagger** to try every endpoint in the browser, with its possible status codes listed (Development only)
 - **Validation** with `ProblemDetails` errors (`title`, `detail`, `errors`)
 - **Public demo limit:** only two synthetic read endpoints are exposed on hosts like Render
 - **Docker** image that runs as a non-root user

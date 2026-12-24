@@ -37,7 +37,7 @@ builder.Services.AddControllers(options => options.Filters.Add<ApiExceptionFilte
             });
     });
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options => options.OperationFilter<ApiResponsesFilter>());
 
 builder.Services.AddSingleton<StudioClock>();
 // Memory geçicidir ve uygulama yeniden başlayınca sıfırlanır; Postgres veriyi kalıcı saklar.
