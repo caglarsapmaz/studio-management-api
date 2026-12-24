@@ -28,6 +28,8 @@ public class TrainersController(TrainerService service) : ControllerBase
     }
 
     [HttpDelete("deleteTrainer/{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public IActionResult Delete(int id)
     {
         service.Delete(id);

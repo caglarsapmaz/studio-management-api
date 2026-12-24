@@ -39,6 +39,8 @@ public class MembersController(
     }
 
     [HttpDelete("deleteMember/{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public IActionResult Delete(int id)
     {
         members.Delete(id);

@@ -26,6 +26,8 @@ public class SessionsController(SessionService service) : ControllerBase
     }
 
     [HttpPost("createSession")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public ActionResult<SessionDto> Create(SessionRequest request)
     {
         var session = service.Create(request);
@@ -34,6 +36,8 @@ public class SessionsController(SessionService service) : ControllerBase
     }
 
     [HttpPut("updateSession/{id:int}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public ActionResult<SessionDto> Update(int id, SessionRequest request)
     {
         return Ok(service.Update(id, request));
@@ -53,6 +57,8 @@ public class SessionsController(SessionService service) : ControllerBase
     }
 
     [HttpPost("addSessionMember/{id:int}/{memberId:int}")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public ActionResult<IReadOnlyList<MemberDto>> AddMember(int id, int memberId)
     {
         return StatusCode(StatusCodes.Status201Created, service.AddMember(id, memberId));
