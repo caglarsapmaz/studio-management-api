@@ -20,6 +20,7 @@ public record MembershipDueDto(
     decimal Amount,
     bool IsPaid,
     bool IsRecorded,
+    DateOnly? PaidOn,
     string Currency);
 
 public class MemberRequest
