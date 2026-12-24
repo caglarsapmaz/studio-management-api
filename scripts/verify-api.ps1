@@ -142,14 +142,30 @@ try {
         'GET /api/trainers/getTrainers',
         'GET /api/trainers/getTrainerFee/{id}',
         'PUT /api/trainers/updateTrainerFee/{id}',
-        'GET /api/lesson-types/getLessonTypes'
+        'GET /api/lesson-types/getLessonTypes',
+        'GET /api/reports/getCollectionReport',
+        'DELETE /api/members/deleteMember/{id}',
+        'DELETE /api/members/deleteMemberDue/{id}/{period}',
+        'DELETE /api/sessions/deleteSession/{id}',
+        'GET /api/sessions/getSessionMembers/{id}',
+        'POST /api/sessions/addSessionMember/{id}/{memberId}',
+        'DELETE /api/sessions/removeSessionMember/{id}/{memberId}',
+        'POST /api/rooms/createRoom',
+        'PUT /api/rooms/updateRoom/{id}',
+        'DELETE /api/rooms/deleteRoom/{id}',
+        'POST /api/trainers/createTrainer',
+        'PUT /api/trainers/updateTrainer/{id}',
+        'DELETE /api/trainers/deleteTrainer/{id}',
+        'POST /api/lesson-types/createLessonType',
+        'PUT /api/lesson-types/updateLessonType/{id}',
+        'DELETE /api/lesson-types/deleteLessonType/{id}'
     )
     $actualOperations = @(foreach ($path in $spec.paths.PSObject.Properties) {
         foreach ($operation in $path.Value.PSObject.Properties) {
             "$($operation.Name.ToUpperInvariant()) $($path.Name)"
         }
     })
-    Assert ($actualOperations.Count -eq 21 -and -not (Compare-Object $expectedOperations $actualOperations)) 'Swagger exposes only the 21 descriptive operations'
+    Assert ($actualOperations.Count -eq 37 -and -not (Compare-Object $expectedOperations $actualOperations)) 'Swagger exposes only the 37 descriptive operations'
     $legacyOperations = @(
         'GET /api/dashboard/summary',
         'GET /api/members',

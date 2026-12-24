@@ -80,10 +80,10 @@ BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'studio_backend' AND (rolsuper OR rolbypassrls OR rolcreatedb OR rolcreaterole)) THEN
     RAISE EXCEPTION 'Backend has excessive privileges';
   END IF;
-  IF (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='studio' AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity) <> 7 THEN
+  IF (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='studio' AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity) <> 8 THEN
     RAISE EXCEPTION 'RLS missing';
   END IF;
-  IF has_schema_privilege('studio_backend', 'studio', 'CREATE') OR has_table_privilege('studio_backend', 'studio.members', 'DELETE') OR has_table_privilege('studio_backend', 'studio.members', 'TRUNCATE') THEN
+  IF has_schema_privilege('studio_backend', 'studio', 'CREATE') OR has_table_privilege('studio_backend', 'studio.members', 'TRUNCATE') THEN
     RAISE EXCEPTION 'Backend has excessive write privileges';
   END IF;
 END $$;
