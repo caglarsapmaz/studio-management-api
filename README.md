@@ -53,6 +53,7 @@ başlangıç reposundan geliştirildi.
 - **Katmanlı yapı:** HTTP'yi controller, iş kuralını service, veriyi repository üstlenir
 - **İki depolama modu:** varsayılan **Memory** (yeniden başlayınca sıfırlanır) ve **PostgreSQL / Supabase** (kalıcı)
 - **Swagger** ile her endpoint tarayıcıdan denenebilir; döndürebileceği HTTP kodları (201, 204, 400, 404, 409) orada listelenir (yalnızca Development ortamında)
+- **Ad kuralları** (`InputRules`): üye ad ve soyad ister, eğitmen adı yalnızca harf olur, salon ve ders türü en az bir harf içerir
 - **Doğrulama ve anlaşılır hatalar:** geçersiz istekler `ProblemDetails` (`title`, `detail`, `errors`) ile 400, bulunamayan kayıt 404, mevcut kayıtlarla çakışan işlem 409 döner
 - **İzmir saati:** "bugün" her istekte `Europe/Istanbul` saat dilimine göre hesaplanır
 - **Public demo sınırı:** Render gibi ortamlarda yalnızca iki sentetik okuma ucu açıktır
@@ -481,6 +482,7 @@ report; 409 responses that explain why a record cannot be deleted.
 - **Layered design:** controllers handle HTTP, services hold the rules, repositories own the data
 - **Two storage modes:** in-memory by default (resets on restart) and persistent **PostgreSQL / Supabase**
 - **Swagger** to try every endpoint in the browser, with its possible status codes listed (Development only)
+- **Name rules** (`InputRules`): members need first and last name, trainer names are letters only, rooms and lesson types need a letter
 - **Validation** with `ProblemDetails` errors (`title`, `detail`, `errors`)
 - **Public demo limit:** only two synthetic read endpoints are exposed on hosts like Render
 - **Docker** image that runs as a non-root user

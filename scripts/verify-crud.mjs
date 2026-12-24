@@ -40,6 +40,20 @@ assert.equal((await send('GET', `trainers/getTrainerFee/${created.Trainer}`, 200
 const first = await send('POST', 'members/createMember', 201, { name: 'Aynı Ad' });
 const second = await send('POST', 'members/createMember', 201, { name: 'Aynı Ad' });
 
+// Üye ad ve soyad ister; eğitmende tek ad yeter. Salon ve ders türünde rakam olabilir ama harf de gerekir.
+for (const name of ['a', 'aa', 'string', '12345', 'Ali 123', '!!!!', 'A B', '- -', 'a'.repeat(101)])
+  await send('POST', 'members/createMember', 400, { name });
+await send('PUT', `members/updateMember/${first.id}`, 400, { name: 'string' });
+for (const name of ["Ayşe Nur  O'Neil-Öztürk", 'Aynı Ad']) {
+  const saved = await send('PUT', `members/updateMember/${first.id}`, 200, { name });
+  assert.equal(saved.name, name.replace('  ', ' '));
+}
+for (const name of ['123', 'Ece1']) await send('POST', 'trainers/createTrainer', 400, { name });
+await send('POST', 'rooms/createRoom', 400, { name: '123' });
+await send('POST', 'lesson-types/createLessonType', 400, { name: '!!' });
+for (const amount of [-1, 1000001, 10.555])
+  await send('PUT', `members/updateMemberDue/${first.id}/2031-01`, 400, { amount, isPaid: false });
+
 // Oturum, katılımcı, çakışma ve bağlı kaydı silme engeli
 const sessionBody = {
   date: '2031-01-06', time: '09.00',
