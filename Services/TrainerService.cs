@@ -10,11 +10,11 @@ public class TrainerService(IStudioRepository repository)
     public IReadOnlyList<LookupDto> GetTrainers() => repository.GetTrainers().Select(ToDto).ToArray();
 
     // Yeni eğitmenin ücreti 0 başlar; UpdateTrainerFee ile girilir.
-    public LookupDto Create(NameRequest request) => ToDto(repository.AddTrainer(InputRules.Name(request.Name, "Eğitmen adı")));
+    public LookupDto Create(NameRequest request) => ToDto(repository.AddTrainer(InputRules.PersonName(request.Name, "Eğitmen adı")));
 
     public LookupDto Update(int id, NameRequest request)
     {
-        var trainer = GetRequiredTrainer(id) with { Name = InputRules.Name(request.Name, "Eğitmen adı") };
+        var trainer = GetRequiredTrainer(id) with { Name = InputRules.PersonName(request.Name, "Eğitmen adı") };
         repository.UpdateTrainer(trainer);
         return ToDto(trainer);
     }

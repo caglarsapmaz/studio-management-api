@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.RegularExpressions;
 
 namespace StudioManagement.Services;
 
@@ -15,9 +16,30 @@ public static class InputRules
 
     public static string Name(string? value, string field)
     {
-        var trimmed = value?.Trim() ?? "";
-        if (trimmed.Length < 2 || trimmed.Length > 100)
+        // Kelimeler arasındaki fazla boşluklar teke iner.
+        var name = string.Join(' ', (value ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        if (name.Length < 2 || name.Length > 100)
             throw new ValidationException($"{field} boş olamaz; 2-100 karakter olmalıdır.");
-        return trimmed;
+        if (!name.Any(char.IsLetter))
+            throw new ValidationException($"{field} en az bir harf içermelidir.");
+        return name;
+    }
+
+    // Kişi adı: rakam ve simge olamaz. Kesme, kısa çizgi ve nokta gerçek adlarda geçer.
+    public static string PersonName(string? value, string field)
+    {
+        var name = Name(value, field);
+        if (!Regex.IsMatch(name, @"^[\p{L}\p{M} .'’-]+$") || name.Count(char.IsLetter) < 2)
+            throw new ValidationException($"{field} yalnızca harflerden oluşmalıdır; rakam veya simge kullanmayın.");
+        return name;
+    }
+
+    public static string FullName(string? value, string field)
+    {
+        var name = PersonName(value, field);
+        var words = name.Split(' ');
+        if (words.Length < 2 || words[0].Count(char.IsLetter) < 2 || words[^1].Count(char.IsLetter) < 2)
+            throw new ValidationException($"{field} için ad ve soyad girin; örnek: Zeynep Arslan.");
+        return name;
     }
 }
