@@ -15,9 +15,10 @@ INSERT INTO studio.sessions (id, session_date, start_time, lesson_type_id, room_
     (2, (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Istanbul')::date, '18:00', 2, 2, 2),
     (3, (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Istanbul')::date + 1, '10:00', 3, 3, 3),
     (4, (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Istanbul')::date - 1, '16:00', 1, 1, 4) ON CONFLICT DO NOTHING;
-INSERT INTO studio.membership_dues (member_id, period, amount, is_paid) VALUES
-    (1, to_char(CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Istanbul', 'YYYY-MM'), 1800, true),
-    (2, to_char(CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Istanbul', 'YYYY-MM'), 1800, false) ON CONFLICT DO NOTHING;
+INSERT INTO studio.session_members (session_id, member_id) VALUES (1, 1), (1, 4), (2, 2) ON CONFLICT DO NOTHING;
+INSERT INTO studio.membership_dues (member_id, period, amount, is_paid, paid_on) VALUES
+    (1, to_char(CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Istanbul', 'YYYY-MM'), 1800, true, (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Istanbul')::date),
+    (2, to_char(CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Istanbul', 'YYYY-MM'), 1800, false, NULL) ON CONFLICT DO NOTHING;
 
 -- Açık kimliklerle seed sonrası yeni kayıtların kimlikleri çakışmaz; tekrar çalıştırma sequence'i geriye almaz.
 SELECT setval('studio.rooms_id_seq', greatest((SELECT max(id) FROM studio.rooms), (SELECT last_value FROM studio.rooms_id_seq)));

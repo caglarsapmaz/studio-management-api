@@ -1,6 +1,6 @@
 <h1 align="center">StudioManagement API</h1>
 
-<p align="center"><strong>Stüdyonun salonları, eğitmenleri, ders programı ve üye aidatları için hazır bir Web API.</strong></p>
+<p align="center"><strong>Stüdyonun salonlarını, eğitmenlerini, ders programını, üyelerini ve tahsilatını yöneten Web API.</strong></p>
 
 <p align="center">
   <a href="https://dotnet.microsoft.com/download/dotnet/10.0"><img alt=".NET 10" src="https://img.shields.io/badge/.NET_10-512BD4?style=for-the-badge&logo=dotnet&logoColor=white"></a>
@@ -16,9 +16,8 @@
 <p align="center"><a href="#türkçe">🇹🇷 Türkçe</a> · <a href="#english">🇬🇧 English</a></p>
 
 İzmir Tınaztepe Üniversitesi Yazılım Mimarisi dersi için hazırlanmış, controller tabanlı bir **.NET 10 Web API**.
-Öğrenci backend yazmadan projeyi çalıştırır, bir isteği controller → service → repository katmanları boyunca
-izler ve JSON yanıtını React panelinde kullanır. Tek C# projesi: `StudioManagement.csproj`.
-Varsayılan olarak bellekteki örnek veriyle çalışır; Docker, Supabase hesabı ya da anahtar gerekmez.
+Her istek controller → service → repository katmanlarından geçer; veriler Supabase'deki PostgreSQL
+veritabanında kalıcı saklanır. Hesap açmadan denemek için bellekteki örnek veriyle de çalışır.
 
 <img width="800" alt="StudioManagement Swagger ekranı" src="docs/swagger.jpg" />
 
@@ -31,13 +30,30 @@ Varsayılan olarak bellekteki örnek veriyle çalışır; Docker, Supabase hesab
 
 ## Türkçe
 
+### Başlangıç reposu ve eklenenler
+
+Proje, dersin [goncakoprulu/studio-management-api](https://github.com/goncakoprulu/studio-management-api)
+başlangıç reposundan geliştirildi.
+
+| | Kapsam |
+| --- | --- |
+| **Hazır gelen** | Katmanlı yapı, listeleme uçları, üye ve oturum ekleme/güncelleme, üye–ders türü kaydı, aidat ve eğitmen ücreti güncelleme, Memory/Postgres seçimi, Docker ve `verify-*.ps1` betikleri |
+| **Değiştirilen** | `01_schema.sql` (üye–oturum tablosu, ödeme tarihi, silme izinleri), hata filtresi (409), CORS (`DELETE`), oturum listesinde ad sorgularının istek başına bire indirilmesi |
+| **Eklenen** | Salon, eğitmen ve ders türü için ekleme/düzenleme/silme; üye, oturum ve aidat silme; oturum katılımcıları; salon ve eğitmen saat çakışması kontrolü; haftalık/aylık tahsilat raporu; `verify-crud.mjs` testi |
+
+**Alınan kararlar**
+
+- **Bağlı kayıt varken silme engellenir (409).** Oturumu olan salon, eğitmen veya ders türü silinmez; mesaj kaç oturum olduğunu söyler. Kontrol serviste yapılır, veritabanındaki yabancı anahtar son güvencedir.
+- **Ödenmiş aidatı olan üye silinmez.** Silinseydi geçmiş tahsilat raporu değişirdi. Hatalı aidat ayrıca silinebilir.
+- **Tahsilat ödeme tarihine göre toplanır.** Toplamı `SUM` ile veritabanı hesaplar; bütün aidat satırları API'ye taşınmaz. Bekleyen aidatlar ayrı alanda döner.
+
 ### Özellikler
 
 - **Açıklayıcı route'lar:** her adres yaptığı işi söyler, örneğin `getMembers`, `updateTrainerFee/1`. Network panelinde isteğin amacı URL'den okunur.
 - **Katmanlı yapı:** HTTP'yi controller, iş kuralını service, veriyi repository üstlenir
-- **İki depolama modu:** varsayılan **Memory** (yeniden başlayınca sıfırlanır) ve isteğe bağlı **PostgreSQL / Supabase** (kalıcı)
+- **İki depolama modu:** varsayılan **Memory** (yeniden başlayınca sıfırlanır) ve **PostgreSQL / Supabase** (kalıcı)
 - **Swagger** ile her endpoint tarayıcıdan denenebilir (yalnızca Development ortamında)
-- **Doğrulama ve anlaşılır hatalar:** geçersiz istekler `ProblemDetails` (`title`, `detail`, `errors`) ile 400 döner
+- **Doğrulama ve anlaşılır hatalar:** geçersiz istekler `ProblemDetails` (`title`, `detail`, `errors`) ile 400, bulunamayan kayıt 404, mevcut kayıtlarla çakışan işlem 409 döner
 - **İzmir saati:** "bugün" her istekte `Europe/Istanbul` saat dilimine göre hesaplanır
 - **Public demo sınırı:** Render gibi ortamlarda yalnızca iki sentetik okuma ucu açıktır
 - **Docker** ile root olmayan kullanıcıda çalışan küçük bir çalışma imajı
@@ -47,7 +63,7 @@ Varsayılan olarak bellekteki örnek veriyle çalışır; Docker, Supabase hesab
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (runtime yetmez, SDK gerekir)
 - İlk çalıştırmada NuGet paketlerini indirmek için internet bağlantısı
-- İsteğe bağlı: Docker (container ve Postgres testleri), Supabase projesi (kalıcı veri)
+- İsteğe bağlı: Docker (container ve Postgres testleri), kalıcı veri için Supabase projesi
 
 ### Kurulum ve çalıştırma
 
@@ -90,27 +106,35 @@ Tablodaki JSON yanıt örneğidir; listeler kısaltılmıştır.
 | Üye detayı / kaydet | GET `/api/members/getMemberById/{id}`, PUT `/api/members/updateMember/{id}`, POST `/api/members/createMember` | MemberService.GetById / Update / Create | `{"id":13,"name":"Kurgusal Üye"}` |
 | Üyenin dersleri | GET `/api/members/getMemberLessons/{id}`, PUT `/api/members/updateMemberLessons/{id}` | MemberLessonService.GetLessons / UpdateLessons | `{"memberId":1,"lessons":[{"id":1,"name":"Reformer"}]}` |
 | Aylık aidat tanımı | GET `/api/members/getMemberMonthlyFee/{id}`, PUT `/api/members/updateMemberMonthlyFee/{id}` | MembershipFeeService.GetMonthlyFee / UpdateMonthlyFee | `{"memberId":1,"monthlyFee":1800,"currency":"TRY"}` |
-| Dönem ödeme durumu | GET `/api/members/getMemberDue/{id}/{period}`, PUT `/api/members/updateMemberDue/{id}/{period}` | MembershipFeeService.GetDue / UpdateDue | `{"memberId":1,"period":"2026-12","amount":1800,"isPaid":true,"isRecorded":true,"currency":"TRY"}` |
+| Dönem ödeme durumu | GET `/api/members/getMemberDue/{id}/{period}`, PUT `/api/members/updateMemberDue/{id}/{period}` | MembershipFeeService.GetDue / UpdateDue | `{"memberId":1,"period":"2026-12","amount":1800,"isPaid":true,"isRecorded":true,"paidOn":"2026-12-24","currency":"TRY"}` |
+| Salon ekle / düzenle / sil | POST `/api/rooms/createRoom`, PUT `/api/rooms/updateRoom/{id}`, DELETE `/api/rooms/deleteRoom/{id}` | RoomService.Create / Update / Delete | `{"id":4,"name":"Salon 4"}` |
+| Eğitmen ekle / düzenle / sil | POST `/api/trainers/createTrainer`, PUT `/api/trainers/updateTrainer/{id}`, DELETE `/api/trainers/deleteTrainer/{id}` | TrainerService.Create / Update / Delete | `{"id":5,"name":"Zeynep"}` |
+| Ders türü ekle / düzenle / sil | POST `/api/lesson-types/createLessonType`, PUT `/api/lesson-types/updateLessonType/{id}`, DELETE `/api/lesson-types/deleteLessonType/{id}` | LessonTypeService.Create / Update / Delete | `{"id":4,"name":"Barre"}` |
+| Üye sil | DELETE `/api/members/deleteMember/{id}` | MemberService.Delete | 204, gövde yok |
+| Aidat kaydını sil | DELETE `/api/members/deleteMemberDue/{id}/{period}` | MembershipFeeService.DeleteDue | 204, gövde yok |
+| Oturum sil | DELETE `/api/sessions/deleteSession/{id}` | SessionService.Delete | 204, gövde yok |
+| Oturum katılımcıları | GET `/api/sessions/getSessionMembers/{id}`, POST `/api/sessions/addSessionMember/{id}/{memberId}`, DELETE `/api/sessions/removeSessionMember/{id}/{memberId}` | SessionService.GetMembers / AddMember / RemoveMember | `[{"id":1,"name":"Örnek Üye 01"}]` |
+| Raporlar | GET `/api/reports/getCollectionReport?date=2026-12-24` | ReportService.GetCollectionReport | `{"week":{"from":"2026-12-21","to":"2026-12-27","amount":1800,"count":1},"month":{…},"pendingAmount":1800,"pending":[…],"currency":"TRY"}` |
 
 Bu açıklayıcı yollar API'nin tek geçerli yollarıdır; eski kısa yollar kaldırıldı.
 Tarih ve salon filtreleri isteğe bağlıdır; beraber kullanılırsa iki koşul da uygulanır.
 `date` İzmir yerel günüdür, UTC zaman damgası değildir. POST işlemleri 201 ve kaydın açıklayıcı
-GET yolunu gösteren `Location` başlığını; PUT işlemleri 200 ve güncel DTO'yu döndürür.
+GET yolunu gösteren `Location` başlığını; PUT işlemleri 200 ve güncel DTO'yu; DELETE işlemleri 204 döndürür.
 
 **Swagger'da Request body için yazma örnekleri:**
 
 | İşlem | Gönderilecek JSON |
 | --- | --- |
 | Oturum POST / PUT | `{"date":"2026-12-03","time":"19.00","lessonTypeId":1,"roomId":1,"trainerId":1}` |
-| Üye POST / PUT | `{"name":"Kurgusal Üye"}` |
+| Üye, salon, eğitmen, ders türü POST / PUT | `{"name":"Kurgusal Ad"}` |
 | Üyenin derslerini PUT | `{"lessonTypeIds":[1,3]}` |
 | Aylık aidatı PUT | `{"monthlyFee":2200}` |
 | Dönem ödemesini PUT | `{"amount":2200,"isPaid":true}` |
 | Eğitmen ücretini PUT | `{"hourlyFee":650}` |
 
 Örnek oturum tarihini bugüne uyarlayın. PUT gönderdiğiniz alanları tamamen değiştirir; derslerde
-`[]` tüm kayıtları kaldırır. Üyenin dersleri ders türü kayıtlarıdır, belirli bir oturuma katılım
-listesi değildir. Yeni üyenin aidatı 0, ders listesi boştur. Aylık aidat tanımı ödeme kaydı
+`[]` tüm kayıtları kaldırır. Üyenin dersleri ders türü kayıtlarıdır; belirli bir
+oturuma katılım `session_members` tablosunda ayrı tutulur. Yeni üyenin aidatı 0, ders listesi boştur. Aylık aidat tanımı ödeme kaydı
 oluşturmaz. Bir dönem henüz kaydedilmediyse GET, aylık tutarı öneri olarak `isPaid:false` ve
 `isRecorded:false` ile döndürür. Dönem PUT işlemi tutarı ve ödeme durumunu kaydeder. Sonraki
 aylık ücret değişiklikleri kayıtlı dönemleri değiştirmez.
@@ -125,7 +149,7 @@ aylık ücret değişiklikleri kayıtlı dönemleri değiştirmez.
 | Veritabanı | PostgreSQL / Supabase, `studio` şeması, RLS ve kısıtlı `studio_backend` rolü |
 | Gizli ayarlar | `dotnet user-secrets` veya `ConnectionStrings__StudioDatabase` ortam değişkeni |
 | Container | Çok aşamalı `Dockerfile`, root olmayan kullanıcı, `PORT` ile dinleme |
-| Doğrulama | `scripts/` altında PowerShell test betikleri |
+| Doğrulama | `scripts/verify-crud.mjs` (Node.js) ve PowerShell test betikleri |
 
 Paket sürümleri ve bağımlılıklar `packages.lock.json` ile kilitlidir.
 
@@ -164,10 +188,16 @@ ilgili `[Route]` satırını açın ve controller'ın kurucusunda adı yazan ser
 | Üye listesi ve üye adı | `MembersController.cs` | `MemberService.cs` |
 | Üyenin ders seçimleri | `MembersController.cs` | `MemberLessonService.cs` |
 | Aylık aidat ve dönem ödemesi | `MembersController.cs` | `MembershipFeeService.cs` |
+| Tahsilat raporu | `ReportsController.cs` | `ReportService.cs` |
 
 Örneğin `PUT /api/trainers/updateTrainerFee/1` için
 `TrainersController.UpdateFee → TrainerService.UpdateTrainerFee → IStudioRepository.UpdateTrainer`
 yolunu izleyin. Ücretin geçerli olup olmadığını servis kontrol eder; çalışan repository tutarı kaydeder.
+
+**Silme örneği:** `DELETE /api/rooms/deleteRoom/1` →
+`RoomsController.Delete → RoomService.Delete → IStudioRepository.CountSessions`. Oturum varsa servis
+`ConflictException` fırlatır, `ApiExceptionFilter` bunu 409 ve açıklamaya çevirir. Oturum yoksa
+`DeleteRoom` çalışır ve 204 döner.
 
 `Program.cs`, `Storage:Provider` ayarına göre repository'yi kaydeder, CORS'u ve public demo sınırını
 ayarlar. Bellek repository'si `Singleton` olduğu için tüm HTTP istekleri aynı veriyi görür; servisler
@@ -210,8 +240,7 @@ const sessions = await sessionsResponse.json(); // id, time, lesson, room, train
 React oda kartı doğrudan **`summary.rooms`** okur: `<div>Oda: {summary.rooms}</div>`. Başlangıçta
 `3` görünür. Tablo satırları `session.id`, `session.time`, `session.lesson`, `session.room`,
 `session.trainer` alanlarını kullanır; `roomCount` veya `trainerName` gibi alanlar yoktur.
-`Toolbar` içindeki `studio.name` yerel kalır. Sidebar, DashboardLayout, AppFooter ve henüz
-tanımlanmamış Raporlar için endpoint yoktur.
+`Toolbar` içindeki `studio.name` yerel kalır. Sidebar, DashboardLayout ve AppFooter için endpoint yoktur.
 
 ### Örnek veri ve kalıcılık
 
@@ -225,10 +254,10 @@ değişiklikler veritabanında kalır. Giriş sistemi ve gerçek ödeme entegras
 yalnızca sentetik Memory verisi kullanır; bu modda bugünkü örnek oturumların günü her okumada güncellenir.
 
 <details>
-<summary><b>Supabase PostgreSQL ile kalıcı veri (isteğe bağlı, yerel backend)</b></summary>
+<summary><b>Supabase PostgreSQL ile kalıcı veri (veritabanı kurulumu)</b></summary>
 <br>
 
-Bu adımlar yerel bellek örneği için gerekli değildir. SQL dosyaları mevcut C# modellerinden
+SQL dosyaları mevcut C# modellerinden
 türetilmiştir; daha önce var olan bir Supabase şeması varsayılmaz.
 
 | Model | `studio` tablosu ve sütunları |
@@ -239,7 +268,8 @@ türetilmiştir; daha önce var olan bir Supabase şeması varsayılmaz.
 | Session | `sessions(id, session_date, start_time, lesson_type_id, room_id, trainer_id)` |
 | Member | `members(id, name, monthly_fee)` |
 | Enrollment | `enrollments(member_id, lesson_type_id)` |
-| MembershipDue | `membership_dues(member_id, period, amount, is_paid)` |
+| Üye–oturum kaydı | `session_members(session_id, member_id)` |
+| MembershipDue | `membership_dues(member_id, period, amount, is_paid, paid_on)` |
 
 DTO'daki `lesson`, `room`, `trainer` ilgili kimliklerden okunur; `currency` servisin `TRY` değeridir,
 `isRecorded` dönem kaydının varlığından hesaplanır. JSON saat metni SQL `time` alanına çevrilir.
@@ -247,7 +277,7 @@ DTO'daki `lesson`, `room`, `trainer` ilgili kimliklerden okunur; `currency` serv
 
 1. Ayrılmış boş bir Supabase ders projesinde **SQL Editor** açın; yönetici (`postgres`) rolüyle önce
    `database/01_schema.sql`, sonra `database/02_seed.sql` içeriğini çalıştırın. İlk dosya `studio`
-   şemasını, yedi tabloyu, ilişkileri, RLS ve `studio_backend` rolünü oluşturur. İsimler zaten varsa
+   şemasını, sekiz tabloyu, ilişkileri, RLS ve `studio_backend` rolünü oluşturur. İsimler zaten varsa
    hata verir; mevcut şemayı silmeyin. İkinci dosya yalnızca sentetik veri ekler ve tekrar
    çalıştırıldığında mevcut kayıtları ezmez. Tarihler ilk seed gününe göredir.
 2. `studio_backend` için özel bir yönetici oturumunda güçlü bir parola atayın:
@@ -260,6 +290,8 @@ DTO'daki `lesson`, `room`, `trainer` ilgili kimliklerden okunur; `currency` serv
 
 ```bash
 dotnet user-secrets set "ConnectionStrings:StudioDatabase" "Host=<host>;Port=<port>;Database=postgres;Username=<backend-kullanici>;Password=<parola>;SSL Mode=VerifyFull;Timeout=15"
+# Her çalıştırmada Postgres seçilsin:
+dotnet user-secrets set "Storage:Provider" "Postgres"
 ```
 
 Sertifika doğrulaması için Supabase'in sağladığı CA gerekirse bağlantıya
@@ -373,9 +405,16 @@ Yerel Swagger için yukarıdaki `dotnet run` komutunu kullanın.
 | 400 | `title`, `detail` veya `errors` alanını okuyun. Saat `17.00`, tarih `yyyy-MM-dd`, dönem `yyyy-MM` olmalı. Para JSON sayısıdır (`725.50`); negatif değer, eksik alan, iki basamaktan fazla kuruş ve geçersiz seçim reddedilir |
 | 404 | URL'deki kayıt bulunamadı (yazma gövdesindeki geçersiz seçim ise 400 döner) |
 
-Oturum süresi, kapasite ve çakışma kuralları bu ders örneğinde modellenmedi.
+Oturum süresi ve kapasite modellenmedi; çakışma aynı başlangıç saatine göre kontrol edilir.
 
 ### Doğrulama betikleri
+
+API çalışırken CRUD, 400/404/409 yanıtları ve rapor hesabı şu komutla denenir (Node.js yeterlidir).
+Betik kendi oluşturduğu kayıtları sonunda siler:
+
+```bash
+node scripts/verify-crud.mjs http://localhost:5050
+```
 
 Windows'ta API'yi temiz başlangıç verisiyle çalıştırdıktan sonra ikinci terminalde:
 
@@ -408,12 +447,12 @@ studio-management-api/
 ├── Dockerfile                  # Çok aşamalı container imajı
 ├── Controllers/                # HTTP giriş noktaları ve hata filtresi
 ├── Services/                   # İş kuralları (Dashboard, Session, Room, Trainer, LessonType,
-│                               #   Member, MemberLesson, MembershipFee), StudioClock, InputRules
+│                               #   Member, MemberLesson, MembershipFee, Report), StudioClock, InputRules
 ├── Repositories/               # IStudioRepository, Mock (bellek) ve Postgres uygulamaları
 ├── Models/                     # Veri kayıtları
 ├── DTOs/                       # JSON istek ve yanıt sözleşmeleri
 ├── database/                   # 01_schema.sql, 02_seed.sql
-├── scripts/                    # verify-api, verify-postgres, verify-public (PowerShell)
+├── scripts/                    # verify-crud (Node.js); verify-api, verify-postgres, verify-public (PowerShell)
 └── docs/                       # README görselleri
 ```
 
@@ -426,17 +465,21 @@ studio-management-api/
 
 ## English
 
-**A ready-made Web API for a studio's rooms, trainers, class schedule and membership fees.**
-Built for the Software Architecture course at İzmir Tınaztepe University, it is a controller-based
-**.NET 10 Web API** that students run without writing backend code, follow one request through the
-controller → service → repository layers and use the JSON in a React panel. By default it runs on
-in-memory sample data, so no Docker, Supabase account or keys are needed.
+**A Web API that manages a studio's rooms, trainers, class schedule, members and collections.**
+Built for the Software Architecture course at İzmir Tınaztepe University on top of the
+[course starter](https://github.com/goncakoprulu/studio-management-api). Every request goes through the
+controller → service → repository layers and data is stored in PostgreSQL on Supabase. It can also run
+on in-memory sample data without an account.
+
+**Added to the starter:** full CRUD for rooms, trainers and lesson types; deleting members, sessions
+and dues; session participants; room and trainer time conflict check; weekly and monthly collection
+report; 409 responses that explain why a record cannot be deleted.
 
 ### Features
 
 - **Descriptive routes:** every URL names its action, e.g. `getMembers`, `updateTrainerFee/1`
 - **Layered design:** controllers handle HTTP, services hold the rules, repositories own the data
-- **Two storage modes:** in-memory by default (resets on restart) and optional **PostgreSQL / Supabase**
+- **Two storage modes:** in-memory by default (resets on restart) and persistent **PostgreSQL / Supabase**
 - **Swagger** to try every endpoint in the browser (Development only)
 - **Validation** with `ProblemDetails` errors (`title`, `detail`, `errors`)
 - **Public demo limit:** only two synthetic read endpoints are exposed on hosts like Render
